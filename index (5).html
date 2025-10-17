@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cake Collector 🍰🧺</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #ffe4e1, #fff0f5);
+    font-family: "Comic Sans MS", sans-serif;
+    user-select: none;
+  }
+  #game {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(to bottom, #ffdde1, #fff1f5);
+    overflow: hidden;
+  }
+  #player {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 80px;
+    background: url('https://em-content.zobj.net/source/apple/391/basket_1f9fa.png') no-repeat center/contain;
+  }
+  .cake {
+    position: absolute;
+    top: -50px;
+    width: 60px;
+    height: 60px;
+    background: url('https://em-content.zobj.net/source/microsoft-teams/337/shortcake_1f370.png') no-repeat center/contain;
+  }
+  #score {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    font-size: 24px;
+    color: #d63384;
+    font-weight: bold;
+  }
+
+  /* Mobile controls */
+  .control {
+    position: absolute;
+    bottom: 0;
+    width: 50%;
+    height: 100px;
+    opacity: 0.2;
+  }
+  #left { left: 0; background: #ff69b4; }
+  #right { right: 0; background: #9370db; }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="player"></div>
+  <div id="score">Score: 0</div>
+  <div id="left" class="control"></div>
+  <div id="right" class="control"></div>
+</div>
+
+<script>
+const game = document.getElementById('game');
+const player = document.getElementById('player');
+const scoreDisplay = document.getElementById('score');
+const leftBtn = document.getElementById('left');
+const rightBtn = document.getElementById('right');
+
+let score = 0;
+let playerX = window.innerWidth / 2;
+const playerSpeed = 25;
+
+// Keyboard movement
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') movePlayer(-playerSpeed);
+  if (e.key === 'ArrowRight') movePlayer(playerSpeed);
+});
+
+// Touch movement
+leftBtn.addEventListener('touchstart', () => movePlayer(-playerSpeed));
+rightBtn.addEventListener('touchstart', () => movePlayer(playerSpeed));
+
+function movePlayer(amount) {
+  playerX += amount;
+  if (playerX < 0) playerX = 0;
+  if (playerX > window.innerWidth - player.offsetWidth)
+    playerX = window.innerWidth - player.offsetWidth;
+  player.style.left = playerX + 'px';
+}
+
+// Create falling cakes
+function createCake() {
+  const cake = document.createElement('div');
+  cake.classList.add('cake');
+  cake.style.left = Math.random() * (window.innerWidth - 60) + 'px';
+  game.appendChild(cake);
+  fallCake(cake);
+}
+
+// Make cakes fall
+function fallCake(cake) {
+  let y = -50;
+  const speed = 4 + Math.random() * 3;
+  const fallInterval = setInterval(() => {
+    y += speed;
+    cake.style.top = y + 'px';
+
+    const cakeRect = cake.getBoundingClientRect();
+    const playerRect = player.getBoundingClientRect();
+
+    // Catch cake
+    if (
+      cakeRect.bottom >= playerRect.top &&
+      cakeRect.left < playerRect.right &&
+      cakeRect.right > playerRect.left &&
+      cakeRect.top < playerRect.bottom
+    ) {
+      score++;
+      scoreDisplay.textContent = 'Score: ' + score;
+      cake.remove();
+      clearInterval(fallInterval);
+    }
+
+    // Missed cake
+    if (y > window.innerHeight) {
+      cake.remove();
+      clearInterval(fallInterval);
+    }
+  }, 20);
+}
+
+setInterval(createCake, 1000);
+</script>
+</body>
+</html>
